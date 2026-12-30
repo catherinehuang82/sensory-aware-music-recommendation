@@ -84,7 +84,7 @@ async function prepare(ranked,code,verifier,note,btn){
   btn.textContent='Saving…'
   let playlist
   try{
-   playlist=await api('me/playlists',{name:'Soft Rotation',public:false})
+   playlist=await api('me/playlists',{name:'Soft Rotation',description:'',public:false})
    await api('playlists/'+playlist.id+'/items',{uris:tracks.map(m=>m.track.uri)})
    btn.textContent='Playlist saved'
    note.textContent='Six songs saved. To restrict access, select … → Make private in Spotify. '
