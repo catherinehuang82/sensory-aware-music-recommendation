@@ -68,7 +68,7 @@ async function prepare(ranked,code,verifier,note,btn){
  panel.insertAdjacentHTML('beforeend',rows(selected,true))
  playlistControls(selected,ranked.filter(s=>!selected.includes(s)))
  const skipped=tracks.filter(m=>!ranked.slice(0,6).includes(m.song)).length
- note.textContent=(skipped?skipped+' replacement(s) from your ranked list. ':'')+'Review the six tracks below. Spotify may make the empty playlist public. You’ll set it to private before adding music.'
+ note.textContent=(skipped?skipped+' replacement(s) from your ranked list. ':'')+'Review the six tracks below. Saving adds all six immediately. People with the link may have access. For privacy, select Make private in Spotify.'
  const list=document.createElement('ol')
  for(const {track} of tracks){
   const li=document.createElement('li')
@@ -77,31 +77,26 @@ async function prepare(ranked,code,verifier,note,btn){
  }
  note.append(list)
  btn.disabled=false
- btn.textContent='Create empty playlist'
+ btn.textContent='Create playlist with all six songs'
  btn.onclick=async()=>{
+  if(btn.disabled)return
   btn.disabled=true
+  btn.textContent='Saving…'
   let playlist
-  try{playlist=await api('me/playlists',{name:'Soft Rotation',public:false})}
-  catch{note.textContent='Creation interrupted. Check your Spotify library before retrying.';return}
-  const link=document.createElement('a')
-  link.href='https://open.spotify.com/playlist/'+playlist.id
-  link.target='_blank'
-  link.rel='noreferrer'
-  link.textContent='Open empty playlist in Spotify ↗'
-  note.replaceChildren(link,document.createElement('br'),'Choose … → Make private in Spotify. Check that it says “Private Playlist”, then return here. This app cannot verify access.')
-  const label=document.createElement('label'),box=document.createElement('input')
-  box.type='checkbox'
-  label.append(box,' I confirmed this playlist is private in Spotify.')
-  note.append(document.createElement('br'),label)
-  box.onchange=()=>{btn.disabled=!box.checked}
-  btn.textContent='Add six songs'
-  btn.onclick=async()=>{
-   if(!box.checked||btn.disabled)return
-   btn.disabled=box.disabled=true
-   try{
-    await api('playlists/'+playlist.id+'/items',{uris:tracks.map(m=>m.track.uri)})
-    note.textContent='Six songs saved. '
-   }catch{note.textContent='Save interrupted. Check the playlist before retrying. '}
+  try{
+   playlist=await api('me/playlists',{name:'Soft Rotation',public:false})
+   await api('playlists/'+playlist.id+'/items',{uris:tracks.map(m=>m.track.uri)})
+   btn.textContent='Playlist saved'
+   note.textContent='Six songs saved. To restrict access, select … → Make private in Spotify. '
+  }catch{
+   btn.textContent='Save interrupted'
+   note.textContent='Check Spotify before retrying. The playlist may be empty. '
+  }
+  if(playlist){
+   const link=document.createElement('a')
+   link.href='https://open.spotify.com/playlist/'+playlist.id
+   link.target='_blank'
+   link.rel='noreferrer'
    link.textContent='Open playlist ↗'
    note.append(link)
   }
