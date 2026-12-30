@@ -19,7 +19,7 @@ ${rows(results.top,true)}
 <p>Sorted by similarity, including looser matches and repeat artists.</p>${rows(results.more)}</details>
 <p>Rankings use hand-assigned ratings for rhythm, acoustic texture, vocals, warmth, space, energy, danceability, mood and tonal brightness.</p>`:
  `<small>Pair ${n} of 5</small><progress value="${n}" max="5" aria-label="Current pair"></progress><h1>Which sound do you prefer?</h1><p>Listen to either track before choosing. You can also skip this pair.</p><div class="grid">${current.pair.map((s,i)=>`<article class="card"><span class="art" aria-hidden="true"><span class="disc"></span></span><strong>${label(s,i)}</strong><div class="player"></div><button class="choose" aria-label="Choose ${label(s,i)}">Choose ${label(s,i)}</button></article>`).join('')}</div><button class="choose">Skip this pair</button>`
- if(results) playlistControls(results.top)
+ if(results) playlistControls(results.top,results.more)
  else refreshPlayers()
  panel.querySelectorAll('.choose').forEach((button,i)=>button.onclick=()=>advance(i))
  const heading=panel.querySelector('h1')
