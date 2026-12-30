@@ -1,5 +1,5 @@
 // Public Spotify app ID only. Never include a client secret.
-const clientId=''
+const clientId='2b04cf526ab04c2883b026a45943966e'
 const callback=location.protocol==='https:'?new URL('./',location.href).href:location.origin+location.pathname
 const key='soft-rotation-pending'
 const encode64=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
